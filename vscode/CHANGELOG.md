@@ -1,5 +1,5 @@
 # Changelog
 
-## 0.1.20
+## 0.1.21
 
-Claude: the manifest drops privacyPolicyUrl, which Claude Code does not read; the directory listing keeps its own privacy policy link. Other hosts are unchanged apart from the version.
+Clarifies when Port OS can answer questions about the sky using a connected camera. Explains that TV listings and weather forecasts are outside Port OS capabilities. Updates the ChatGPT review cases for these requests.
