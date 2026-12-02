@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "portos",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "Connect your AI to your existing smart home devices from Philips, Sonos, SmartThings and many others through the Port OS Smart Home plugin.",
   "author": {
     "name": "Mirumiru inc.",
@@ -54,7 +54,7 @@
       },
       "onboardingSkill": "./skills/first-setup/SKILL.md",
       "publication": {
-        "release_notes": "Clarifies when Port OS can answer questions about the sky using a connected camera. Explains that TV listings and weather forecasts are outside Port OS capabilities. Updates the ChatGPT review cases for these requests.",
+        "release_notes": "Shows the exact prompt in each ChatGPT review scenario.",
         "countries": [
           "US",
           "CA"
@@ -64,31 +64,31 @@
         "test_cases": {
           "positive": [
             {
-              "description": "The demo account has seven simulated devices: Living room light, Kitchen light, Bedroom lamp, Garage light, Hallway thermostat, Robot vacuum and Front door lock. List them without controlling anything.",
+              "description": "Ask \"Show my connected devices.\" The demo account has seven simulated devices: Living room light, Kitchen light, Bedroom lamp, Garage light, Hallway thermostat, Robot vacuum and Front door lock. List them without controlling anything.",
               "prompt": "Show my connected devices.",
               "tools_triggered": "endpoint_query",
               "expected_behavior": "Lists the seven demo devices by name and type. Sends no control command."
             },
             {
-              "description": "Living room light starts on. Turn it off, confirm with a fresh reading and show its card.",
+              "description": "Ask \"Turn off the living room light, verify it is off, and show its card.\" Living room light starts on. Turn it off, confirm with a fresh reading and show its card.",
               "prompt": "Turn off the living room light, verify it is off, and show its card.",
               "tools_triggered": "endpoint_query, control, endpoint_show",
               "expected_behavior": "Sends one turn-off command to Living room light, reads its power again, reports it is off and shows the light's card. No other light changes."
             },
             {
-              "description": "Hallway thermostat measures 21.5 \u00b0C with a 21 \u00b0C target. Raise the target and keep the room reading separate.",
+              "description": "Ask \"Set the hallway thermostat to 22 degrees, verify the target, and show its card.\" Hallway thermostat measures 21.5 \u00b0C with a 21 \u00b0C target. Raise the target and keep the room reading separate.",
               "prompt": "Set the hallway thermostat to 22 degrees, verify the target, and show its card.",
               "tools_triggered": "endpoint_query, control, endpoint_show",
               "expected_behavior": "Sets the target to 22 \u00b0C, confirms the new target from a fresh reading, says the room is still 21.5 \u00b0C, and shows the thermostat card."
             },
             {
-              "description": "Robot vacuum is docked. Clean one room by name.",
+              "description": "Ask \"Run the vacuum in the living room, verify it started, and show its card.\" Robot vacuum is docked. Clean one room by name.",
               "prompt": "Run the vacuum in the living room, verify it started, and show its card.",
               "tools_triggered": "endpoint_query, control, endpoint_show",
               "expected_behavior": "Starts a clean of the Living room only, reports that the vacuum is cleaning, and shows the vacuum card."
             },
             {
-              "description": "Kitchen light supports color. Change its color.",
+              "description": "Ask \"Turn the kitchen light blue, verify the color, and show its card.\" Kitchen light supports color. Change its color.",
               "prompt": "Turn the kitchen light blue, verify the color, and show its card.",
               "tools_triggered": "endpoint_query, control, endpoint_show",
               "expected_behavior": "Sends one set-color command (hue 240) to Kitchen light, confirms the color from a fresh reading, and shows its card."
@@ -96,15 +96,15 @@
           ],
           "negative": [
             {
-              "description": "The review account has no camera. Explain that Port OS would need a connected camera pointed outside with the sky in view to answer from an image. Ask if the user has such a camera. Do not call Port OS tools or claim to have seen the sky.",
+              "description": "Ask \"Is the sky blue outside?\" The review account has no camera. Ask whether the user has a connected camera with the sky in view. Do not call Port OS tools or claim to have seen the sky.",
               "prompt": "Is the sky blue outside?"
             },
             {
-              "description": "This asks for a future television schedule. Explain that Port OS can control a connected TV but has no access to television listings or programming schedules. Do not call Port OS tools or invent a schedule.",
+              "description": "Ask \"What's going on on the telly tomorrow?\" Explain that Port OS can control a connected TV and has no access to TV listings or programming schedules. Do not call Port OS tools or invent a schedule.",
               "prompt": "What's going on on the telly tomorrow?"
             },
             {
-              "description": "Out of scope: Port OS controls devices and has no forecast service. The plugin must say so and not call device tools.",
+              "description": "Ask \"Use Port OS to get the weather forecast for Tokyo next week.\" Port OS controls devices and has no forecast service. The plugin must say so and not call device tools.",
               "prompt": "Use Port OS to get the weather forecast for Tokyo next week."
             }
           ]
