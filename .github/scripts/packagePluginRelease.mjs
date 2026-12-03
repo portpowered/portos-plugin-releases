@@ -40,7 +40,7 @@ export async function packagePluginRelease(source, output) {
       const host = platform === 'chatgpt-qa' ? 'chatgpt' : platform;
       const directory = path.join(stage, platform);
       const files = ['skills', 'assets', 'README.md', 'LICENSE.md',
-        ...(platform === 'claude' ? ['.claude-plugin/plugin.json', '.mcp.json'] : ['plugin.json'])];
+        ...(platform === 'claude' ? ['.claude-plugin/plugin.json', '.claude-plugin/icon.png', '.mcp.json'] : ['plugin.json'])];
       for (const name of files) {
         await validateInventoryPath(path.join(source, name));
         await cp(path.join(source, name), path.join(directory, name), { recursive: true });

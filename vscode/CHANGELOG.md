@@ -1,5 +1,5 @@
 # Changelog
 
-## 0.1.22
+## 0.1.23
 
-Shows the exact prompt in each ChatGPT review scenario.
+Adds a dark-mode SVG logo, brand colors and listing images.

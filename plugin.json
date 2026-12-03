@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "portos",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "Connect your AI to your existing smart home devices from Philips, Sonos, SmartThings and many others through the Port OS Smart Home plugin.",
   "author": {
     "name": "Mirumiru inc.",
@@ -44,7 +44,11 @@
         "privacyPolicyURL": "https://portoperatingsystem.com/privacy-policy/",
         "termsOfServiceURL": "https://portoperatingsystem.com/terms-of-service/",
         "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.svg",
         "composerIcon": "./assets/logo.png",
+        "composerIconDark": "./assets/logo-dark.svg",
+        "brandColor": "#17191d",
+        "brandColorDark": "#ffda36",
         "defaultPrompt": [
           "Turn off the lights.",
           "Set the temperature to 21 degrees.",
@@ -54,7 +58,7 @@
       },
       "onboardingSkill": "./skills/first-setup/SKILL.md",
       "publication": {
-        "release_notes": "Shows the exact prompt in each ChatGPT review scenario.",
+        "release_notes": "Adds a dark-mode SVG logo, brand colors and listing images.",
         "countries": [
           "US",
           "CA"
