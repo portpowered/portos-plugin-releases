@@ -3,7 +3,7 @@
   "mcpServers": {
     "portos": {
       "type": "streamable-http",
-      "url": "https://api.portoperatingsystem.com/mcp",
+      "url": "https://api.portoperatingsystem.com/mcp/typed",
       "extensions": {
         "com.openai": {
           "auth": {
@@ -11,7 +11,9 @@
             "client": {
               "mode": "cimd"
             },
-            "resource": "https://api.portoperatingsystem.com/mcp",
+            "authorizationUrl": "https://auth.portoperatingsystem.com/oauth/authorize",
+            "tokenUrl": "https://auth.portoperatingsystem.com/auth/token",
+            "resource": "https://api.portoperatingsystem.com/mcp/typed",
             "baseScopes": [
               "endpoint:read"
             ],

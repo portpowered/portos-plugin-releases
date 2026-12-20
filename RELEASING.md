@@ -12,11 +12,16 @@ monorepo commit:
   `assets/`, `README.md` and `LICENSE.md`. It is the Claude directory submission
   with the repository root as its plugin path, and the directory scans the whole
   root as the plugin. Anything else there (other hosts' manifests, scripts,
-  workflows, the VS Code extension) becomes a review finding.
+  workflows, the VS Code extension) becomes a review finding. Its `README.md`
+  comes from `plugins/portos/README.claude.md`, written for Claude alone: the
+  directory reads it as the listing's description, so it must say in plain
+  words what the server's tools can send, delete or change access to.
 - [portpowered/portos-plugin-releases](https://github.com/portpowered/portos-plugin-releases) holds
   everything else: the Codex Git marketplace (root `plugin.json` and `mcp.json`),
   the VS Code extension, `server.json`, the release scripts and workflows that
-  package every host's ZIP, and the GitHub releases.
+  package every host's ZIP, and the GitHub releases. Its `README.md` is
+  `plugins/portos/README.md`, the page for every host and for maintainers; it
+  also keeps `README.claude.md` and `README.openai.md` for the ZIPs.
 
 ## Scope
 
@@ -135,6 +140,14 @@ submission handoff. Backend deployment and directory approval are separate.
 1. Upload `portos-chatgpt-<version>.zip` to the existing plugin in
    [OpenAI Plugins](https://platform.openai.com/plugins), under the verified
    publisher organization/project. Use **With MCP** for the hosted connection.
+   The portal matches an upload to an app by package name and never changes an
+   app's MCP URL, so the ChatGPT and Codex packages are named `portos-codex`
+   (`openaiPluginName` in `scripts/pluginPackage.mjs`) and bound to `/mcp/typed`;
+   the original `portos` portal app stays on `/mcp`. `qa.json`'s
+   `submissionAppId` is the `portos-codex` app
+   (`asdk_app_6b121bede4f0819186a78239d75182df`). Its draft connection redeems
+   tokens as a CIMD client that declares `private_key_jwt` but never signs, so
+   the backend accepts it through PKCE alone (`PublicTokenFallback`).
 2. Review imported metadata, skills and OAuth settings. Connect the canonical
    MCP endpoint, complete domain verification if requested, and resolve scans.
    Keep reviewer credentials in the portal's private fields, outside the ZIP.
@@ -167,6 +180,12 @@ submission handoff. Backend deployment and directory approval are separate.
    is connected. Updating an already installed wrapper is a separate upgrade
    check and cannot pass fresh-install acceptance. Preserve the existing QA
    plugin's identity and private audience when testing an upgrade.
+   ChatGPT refuses a second upload of an installed plugin name; upgrade it from
+   the plugin's **Edit → ⋯ → Upload new version**. A chat started in the same
+   page session can still call the previous registration's tools; reload
+   ChatGPT before testing. When the previous registration stays installed, the
+   plugin mention exposes both registrations' tools, so name the bound
+   registration in the request and confirm the endpoint in the backend logs.
    After creating or reconnecting the QA registration, open its ChatGPT settings
    and run **Manage app → Refresh tools**. Discovery can advertise a tool before
    the host can call it; `Unknown tool` means the check failed; it is never an empty result.

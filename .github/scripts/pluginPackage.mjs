@@ -1,13 +1,18 @@
 import { readdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
 
-const cloudURL = 'https://api.portoperatingsystem.com/mcp';
+export const cloudURL = 'https://api.portoperatingsystem.com/mcp';
+// ChatGPT and Codex connect to the typed endpoint; the portable and Claude files stay on cloudURL.
+export const typedCloudURL = `${cloudURL}/typed`;
+// The ChatGPT and Codex packages carry their own name: the OpenAI plugin portal matches an upload to an app by
+// package name, and the original "portos" app is bound to the full /mcp endpoint, which a portal app cannot change.
+export const openaiPluginName = 'portos-codex';
 
-export function validateCloudConfig(config, transport) {
+export function validateCloudConfig(config, transport, url = cloudURL) {
   const entries = Object.entries(config.mcpServers ?? {});
   if (entries.length !== 1 || entries[0][0] !== 'portos') throw new Error('Port OS must have exactly one cloud MCP connection.');
   const server = entries[0][1];
-  if (server.type !== transport || server.url !== cloudURL) throw new Error('Port OS must use its canonical cloud MCP endpoint.');
+  if (server.type !== transport || server.url !== url) throw new Error('Port OS must use its canonical cloud MCP endpoint.');
   for (const key of ['command', 'args', 'env', 'headers', 'clientSecret']) {
     if (key in server) throw new Error(`Cloud package cannot contain ${key}.`);
   }
@@ -60,12 +65,18 @@ export async function validateInventory(directory) {
 }
 
 
-export function validatePortableAuth(config) {
+// The OpenAI plugin portal refuses a new app whose OAuth settings omit these, although discovery advertises them.
+export const authorizationURL = 'https://auth.portoperatingsystem.com/oauth/authorize';
+export const tokenURL = 'https://auth.portoperatingsystem.com/auth/token';
+
+export function validatePortableAuth(config, url = cloudURL) {
   if (config.$schema !== 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json')
     throw new Error('Portable connection must use the Agent Plugins 1.0 MCP schema.');
   const auth = config.mcpServers.portos.extensions?.['com.openai']?.auth;
-  if (auth?.type !== 'oauth' || auth.client?.mode !== 'cimd' || auth.resource !== cloudURL)
+  if (auth?.type !== 'oauth' || auth.client?.mode !== 'cimd' || auth.resource !== url)
     throw new Error('OpenAI cloud connection must use discovered OAuth with a Client ID Metadata Document.');
+  if (auth.authorizationUrl !== authorizationURL || auth.tokenUrl !== tokenURL)
+    throw new Error('OpenAI cloud connection must declare the Port OS authorizationUrl and tokenUrl.');
   if (JSON.stringify(auth).includes('clientSecret') || JSON.stringify(auth).includes('clientId'))
     throw new Error('CIMD configuration cannot embed client credentials.');
 }
@@ -73,7 +84,7 @@ export function validatePortableAuth(config) {
 // Codex's native plugin loader accepts the remote transport fields, but rejects
 // ChatGPT portal OAuth extensions before it can perform OAuth discovery.
 export function validateCodexConfig(config) {
-  validateCloudConfig(config, 'streamable-http');
+  validateCloudConfig(config, 'streamable-http', typedCloudURL);
   if (config.$schema !== 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json' ||
       Object.keys(config.mcpServers.portos).some(key => !['type', 'url'].includes(key)))
     throw new Error('Codex MCP configuration must contain only the remote type and URL.');

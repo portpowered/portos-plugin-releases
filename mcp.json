@@ -3,7 +3,7 @@
   "mcpServers": {
     "portos": {
       "type": "streamable-http",
-      "url": "https://api.portoperatingsystem.com/mcp"
+      "url": "https://api.portoperatingsystem.com/mcp/typed"
     }
   }
 }

@@ -3,7 +3,7 @@ import { cp, lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateCloudConfig, validateCodexConfig, validateOpenAIListing, validateInventory, validatePortableAuth } from './pluginPackage.mjs';
+import { openaiPluginName, typedCloudURL, validateCloudConfig, validateCodexConfig, validateOpenAIListing, validateInventory, validatePortableAuth } from './pluginPackage.mjs';
 import { zipDirectory } from './zipDirectory.mjs';
 
 // Runs both in the monorepo and the exported plugin repository. Only the
@@ -12,18 +12,22 @@ export async function packagePluginRelease(source, output) {
   const json = async name => JSON.parse(await readFile(path.join(source, name), 'utf8'));
   const portable = await json('plugin.json');
   const claude = await json('.claude-plugin/plugin.json');
+  // ChatGPT and Codex ship the OpenAI listing (lights only), not the portable one.
+  const openai = await json('.openai-plugin/plugin.json');
   if (portable.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
     throw new Error('Portable plugin must use the Agent Plugins 1.0 manifest.');
-  if (portable.apps != null || portable.extensions?.['com.openai']?.apps != null)
+  if ([portable, openai].some(manifest => manifest.apps != null || manifest.extensions?.['com.openai']?.apps != null))
     throw new Error('Public packages cannot contain account app bindings.');
   if (portable.name !== 'portos' || claude.name !== portable.name ||
-      !/^\d+\.\d+\.\d+$/.test(portable.version) || claude.version !== portable.version)
+      !/^\d+\.\d+\.\d+$/.test(portable.version) || claude.version !== portable.version ||
+      openai.name !== openaiPluginName || openai.version !== portable.version)
     throw new Error('Platform identities and semantic versions must agree.');
-  validateCloudConfig(await json('chatgpt.mcp.json'), 'streamable-http');
+  validateCloudConfig(await json('chatgpt.mcp.json'), 'streamable-http', typedCloudURL);
   validateCodexConfig(await json('codex.mcp.json'));
   validateCloudConfig(await json('.mcp.json'), 'http');
   validateOpenAIListing(portable.extensions['com.openai']);
-  validatePortableAuth(await json('chatgpt.mcp.json'));
+  validateOpenAIListing(openai.extensions['com.openai']);
+  validatePortableAuth(await json('chatgpt.mcp.json'), typedCloudURL);
   const qa = await json('qa.json');
   if (!qa || typeof qa !== 'object' || Object.keys(qa).sort().join(',') !== 'appId,scopes,submissionAppId' ||
       ![qa.appId, qa.submissionAppId].every(id => typeof id === 'string' && /^asdk_app_[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) ||
@@ -39,16 +43,22 @@ export async function packagePluginRelease(source, output) {
     for (const platform of ['claude', 'chatgpt', 'codex', 'chatgpt-qa']) {
       const host = platform === 'chatgpt-qa' ? 'chatgpt' : platform;
       const directory = path.join(stage, platform);
-      const files = ['skills', 'assets', 'README.md', 'LICENSE.md',
-        ...(platform === 'claude' ? ['.claude-plugin/plugin.json', '.claude-plugin/icon.png', '.mcp.json'] : ['plugin.json'])];
-      for (const name of files) {
+      // The Claude package ships every skill. The OpenAI packages ship the generated lights-only skill tree as
+      // skills/ and the OpenAI listing as plugin.json.
+      // The Claude package ships README.claude.md as its README; README.md is the release repository's own page.
+      // The OpenAI packages also ship a lights-only README and only the logos, not the all-devices screenshots.
+      const files = [['LICENSE.md'],
+        ...(platform === 'claude'
+          ? [['assets'], ['README.claude.md', 'README.md'], ['skills'], ['.claude-plugin/plugin.json'], ['.claude-plugin/icon.png'], ['.mcp.json']]
+          : [['assets/logo.png'], ['assets/logo-dark.svg'], ['README.openai.md', 'README.md'], ['openai-skills', 'skills'], ['.openai-plugin/plugin.json', 'plugin.json']])];
+      for (const [name, packaged = name] of files) {
         await validateInventoryPath(path.join(source, name));
-        await cp(path.join(source, name), path.join(directory, name), { recursive: true });
+        await cp(path.join(source, name), path.join(directory, packaged), { recursive: true });
       }
       if (platform !== 'claude') await cp(path.join(source, `${host}.mcp.json`), path.join(directory, 'mcp.json'));
       await validateInventory(directory);
       if (platform === 'chatgpt-qa') {
-        const manifest = structuredClone(portable);
+        const manifest = structuredClone(openai);
         manifest.extensions['com.openai'].apps = './.app.json';
         manifest.extensions['com.openai'].interface.displayName += ' QA';
         validateOpenAIListing(manifest.extensions['com.openai']);
