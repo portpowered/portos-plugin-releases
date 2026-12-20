@@ -3,8 +3,8 @@
   "name": "io.github.portpowered/portos",
   "title": "Port OS Smart Home",
   "description": "Smart home MCP server: control Philips Hue, Sonos, Roborock and more from any AI app.",
-  "version": "1.0.1-metadata.1",
-  "websiteUrl": "https://portoperatingsystem.com/",
+  "version": "1.0.1-metadata.2",
+  "websiteUrl": "https://portoperatingsystem.com/smart-home-mcp/",
   "remotes": [
     {
       "type": "streamable-http",
